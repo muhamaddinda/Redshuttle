@@ -48,7 +48,7 @@ class KasirDashboardController extends Controller
                 $q->where('role', 'kasir');
             })
             ->orderBy('waktu', 'desc')
-            ->limit(10)
+            ->limit(5)
             ->get();
 
         /*

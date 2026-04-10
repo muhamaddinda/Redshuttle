@@ -94,6 +94,7 @@ tr:hover{
     border:none;
     cursor:pointer;
     box-shadow:0 3px 8px rgba(239,108,0,0.25);
+    transition:0.2s;
 }
 
 .btn-edit:hover{
@@ -222,6 +223,10 @@ tr:hover{
     font-weight:600;
 }
 
+.btn-save:hover{
+    background:#b71c1c;
+}
+
 .text-muted{
     color:#999;
     font-size:12px;
@@ -310,7 +315,7 @@ tr:hover{
                                     onclick="openEditModal(
                                         '{{ $item->id }}',
                                         '{{ $item->kode_transaksi }}',
-                                        '{{ optional($item->lapangan)->nama_arena ?? '-' }}',
+                                        '{{ optional($item->lapangan)->nama_arena ?? optional($item->lapangan)->nama_lapangan ?? optional($item->lapangan)->nama ?? '-' }}',
                                         '{{ $item->tanggal_main?->format('Y-m-d') ?? '' }}',
                                         '{{ $item->jam_mulai }}',
                                         '{{ $item->jam_selesai }}',
@@ -364,7 +369,8 @@ tr:hover{
 
             <div class="form-group">
                 <label>Jam Mulai Baru</label>
-                <input type="time" name="jam_mulai" id="editJamMulai" class="form-control" required step="3600">
+                <!-- FIX: step=60 biar bisa pilih menit bebas -->
+                <input type="time" name="jam_mulai" id="editJamMulai" class="form-control" required step="60">
             </div>
 
             <div class="form-group">
@@ -409,7 +415,7 @@ function openEditModal(id, kode, arena, tanggal, jamMulai, jamSelesai, durasiJam
 
     document.getElementById('editModal').classList.add('show');
 
-    // ✅ URL action fix sesuai route Laravel
+    // URL action tetap dipertahankan
     document.getElementById('editForm').action = "{{ url('kasir/riwayat') }}/" + id + "/update";
 
     document.getElementById('infoKode').innerText = kode || '-';
@@ -417,7 +423,7 @@ function openEditModal(id, kode, arena, tanggal, jamMulai, jamSelesai, durasiJam
     document.getElementById('infoJamLama').innerText = (tanggal || '-') + ' | ' + (jamMulai || '-') + ' - ' + (jamSelesai || '-');
 
     document.getElementById('editTanggal').value = tanggal || '';
-    document.getElementById('editJamMulai').value = jamMulai || '';
+    document.getElementById('editJamMulai').value = formatTimeForInput(jamMulai || '');
     document.getElementById('durasiInfo').innerText = 'Durasi tetap: ' + currentDurasiJam + ' jam (harga tidak berubah)';
 
     updateJamSelesaiPreview();
@@ -427,30 +433,57 @@ function closeEditModal(){
     document.getElementById('editModal').classList.remove('show');
 }
 
+/* Biar aman kalau jam dari DB formatnya HH:mm:ss */
+function formatTimeForInput(timeString){
+    if(!timeString) return '';
+    let parts = timeString.split(':');
+    if(parts.length >= 2){
+        return parts[0].padStart(2,'0') + ':' + parts[1].padStart(2,'0');
+    }
+    return timeString;
+}
+
+/* FIX: perhitungan jam selesai support menit custom + durasi desimal */
 function updateJamSelesaiPreview(){
     let mulai = document.getElementById('editJamMulai').value;
+
     if(!mulai){
         document.getElementById('editJamSelesaiPreview').value = '-';
         return;
     }
 
     let parts = mulai.split(':');
-    let jam = parseInt(parts[0]);
-    let menit = parseInt(parts[1]);
+    let jam = parseInt(parts[0] || 0);
+    let menit = parseInt(parts[1] || 0);
 
-    jam += parseInt(currentDurasiJam);
-    if(jam >= 24){
+    // total menit dari jam mulai
+    let totalMenitMulai = (jam * 60) + menit;
+
+    // durasi dalam menit (support 1.5 jam = 90 menit)
+    let durasiMenit = Math.round(parseFloat(currentDurasiJam || 1) * 60);
+
+    let totalMenitSelesai = totalMenitMulai + durasiMenit;
+
+    // kalau lewat 24 jam
+    if(totalMenitSelesai >= (24 * 60)){
         document.getElementById('editJamSelesaiPreview').value = 'Melebihi batas hari';
         return;
     }
 
-    let hh = String(jam).padStart(2,'0');
-    let mm = String(menit).padStart(2,'0');
+    let jamSelesai = Math.floor(totalMenitSelesai / 60);
+    let menitSelesai = totalMenitSelesai % 60;
+
+    let hh = String(jamSelesai).padStart(2,'0');
+    let mm = String(menitSelesai).padStart(2,'0');
+
     document.getElementById('editJamSelesaiPreview').value = hh + ':' + mm;
 }
 
+/* Trigger update saat user ubah jam */
+document.getElementById('editJamMulai').addEventListener('input', updateJamSelesaiPreview);
 document.getElementById('editJamMulai').addEventListener('change', updateJamSelesaiPreview);
 
+/* Klik backdrop untuk tutup modal */
 document.getElementById('editModal').addEventListener('click', function(e){
     if(e.target.id === 'editModal') closeEditModal();
 });

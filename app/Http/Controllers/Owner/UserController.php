@@ -23,7 +23,13 @@ class UserController extends Controller
                       ->orWhere('role', 'like', "%{$request->search}%");
                 });
             })
-            ->whereIn('role', ['admin', 'kasir'])
+            ->when($request->role, function ($q) use ($request) {
+                // Filter role spesifik dari dropdown
+                $q->where('role', $request->role);
+            }, function ($q) {
+                // Default: tampilkan admin & kasir saja (exclude owner)
+                $q->whereIn('role', ['admin', 'kasir']);
+            })
             ->when($request->status, function ($q) use ($request) {
                 $q->where('status', $request->status);
             })

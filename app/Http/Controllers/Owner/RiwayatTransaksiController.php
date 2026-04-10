@@ -10,42 +10,16 @@ use Illuminate\Http\Request;
 
 class RiwayatTransaksiController extends Controller
 {
-    /**
-     * ==========================================
-     * HALAMAN RIWAYAT TRANSAKSI OWNER
-     * ==========================================
-     */
     public function index(Request $request)
     {
-        /*
-        ==========================================
-        AMBIL DATA LAPANGAN UNTUK FILTER
-        ==========================================
-        */
         $lapangans = Lapangan::orderBy('nama_arena', 'asc')->get();
 
-        /*
-        ==========================================
-        QUERY UTAMA
-        - pakai Booking agar data lengkap seperti admin
-        - join relasi ke lapangan + transaksi + kasir
-        ==========================================
-        */
         $query = Booking::with([
             'lapangan',
             'arena',
             'transaksi.kasir',
         ]);
 
-        /*
-        ==========================================
-        FILTER SEARCH
-        Cari:
-        - kode_transaksi
-        - nama_pelanggan
-        - no_hp
-        ==========================================
-        */
         if ($request->filled('search')) {
             $search = $request->search;
 
@@ -56,21 +30,10 @@ class RiwayatTransaksiController extends Controller
             });
         }
 
-        /*
-        ==========================================
-        FILTER ARENA / LAPANGAN
-        ==========================================
-        */
         if ($request->filled('lapangan_id')) {
             $query->where('lapangan_id', $request->lapangan_id);
         }
 
-        /*
-        ==========================================
-        FILTER TANGGAL
-        - pakai tanggal_main karena sumber data booking
-        ==========================================
-        */
         if ($request->filled('tanggal_awal')) {
             $query->whereDate('tanggal_main', '>=', $request->tanggal_awal);
         }
@@ -79,28 +42,13 @@ class RiwayatTransaksiController extends Controller
             $query->whereDate('tanggal_main', '<=', $request->tanggal_akhir);
         }
 
-        /*
-        ==========================================
-        ORDER DATA TERBARU
-        ==========================================
-        */
         $riwayats = $query->orderBy('created_at', 'desc')
                           ->paginate(10)
                           ->withQueryString();
 
-        /*
-        ==========================================
-        RETURN VIEW
-        ==========================================
-        */
         return view('owner.riwayat.index', compact('riwayats', 'lapangans'));
     }
 
-    /**
-     * ==========================================
-     * CETAK PDF RIWAYAT TRANSAKSI OWNER
-     * ==========================================
-     */
     public function cetakPdf(Request $request)
     {
         $query = Booking::with([
@@ -109,11 +57,6 @@ class RiwayatTransaksiController extends Controller
             'transaksi.kasir',
         ]);
 
-        /*
-        ==========================================
-        FILTER SEARCH
-        ==========================================
-        */
         if ($request->filled('search')) {
             $search = $request->search;
 
@@ -124,20 +67,10 @@ class RiwayatTransaksiController extends Controller
             });
         }
 
-        /*
-        ==========================================
-        FILTER ARENA
-        ==========================================
-        */
         if ($request->filled('lapangan_id')) {
             $query->where('lapangan_id', $request->lapangan_id);
         }
 
-        /*
-        ==========================================
-        FILTER TANGGAL
-        ==========================================
-        */
         if ($request->filled('tanggal_awal')) {
             $query->whereDate('tanggal_main', '>=', $request->tanggal_awal);
         }
@@ -146,21 +79,11 @@ class RiwayatTransaksiController extends Controller
             $query->whereDate('tanggal_main', '<=', $request->tanggal_akhir);
         }
 
-        /*
-        ==========================================
-        AMBIL DATA
-        ==========================================
-        */
         $riwayats = $query->orderBy('tanggal_main', 'desc')
                           ->orderBy('jam_mulai', 'desc')
                           ->orderBy('kode_transaksi', 'desc')
                           ->get();
 
-        /*
-        ==========================================
-        PDF
-        ==========================================
-        */
         $pdf = Pdf::loadView('owner.riwayat.pdf', compact('riwayats'))
             ->setPaper('a4', 'landscape');
 

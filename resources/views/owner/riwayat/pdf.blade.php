@@ -3,44 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <title>Riwayat Transaksi PDF</title>
+
     <style>
         body{
             font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
-            color: #111827;
+            font-size: 11px;
+            color: #1f2937;
         }
 
-        .title{
+        /* ================= HEADER ================= */
+        .header{
             text-align: center;
+        }
+
+        .header h1{
             font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 6px;
+            margin: 0;
+            letter-spacing: 1px;
         }
 
-        .subtitle{
-            text-align: center;
-            font-size: 12px;
-            margin-bottom: 18px;
-            color: #4b5563;
+        .header p{
+            font-size: 11px;
+            margin: 2px 0;
+            color: #6b7280;
         }
 
+        .divider{
+            border-bottom: 2px solid #111827;
+            margin: 10px 0 15px 0;
+        }
+
+        /* ================= TABLE ================= */
         table{
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th, td{
-            border: 1px solid #d1d5db;
-            padding: 8px;
-            font-size: 11px;
-            text-align: left;
-            vertical-align: top;
         }
 
         th{
-            background: #f3f4f6;
-            font-weight: bold;
+            background: #111827;
+            color: #fff;
+            font-size: 10px;
+            padding: 7px;
+            text-align: center;
+        }
+
+        td{
+            border: 1px solid #e5e7eb;
+            padding: 6px;
+            font-size: 10px;
+        }
+
+        tbody tr:nth-child(even){
+            background: #f9fafb;
         }
 
         .text-center{
@@ -57,19 +71,49 @@
             font-weight: bold;
             color: #6b7280;
         }
+
+        /* ================= TOTAL ================= */
+        .summary{
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .summary td{
+            padding: 6px;
+            font-size: 11px;
+        }
+
+        .grand-total{
+            text-align: right;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* ================= FOOTER ================= */
+        .footer{
+            margin-top: 15px;
+            font-size: 10px;
+            color: #6b7280;
+        }
+
     </style>
 </head>
 <body>
 
-    <div class="title">Riwayat Transaksi</div>
-    <div class="subtitle">
-        Dicetak pada: {{ \Carbon\Carbon::now()->format('d-m-Y H:i') }}
+    {{-- ================= HEADER ================= --}}
+    <div class="header">
+        <h1>LAPORAN RIWAYAT TRANSAKSI</h1>
+        <p>Sistem Owner</p>
+        <p>Dicetak pada: {{ \Carbon\Carbon::now()->format('d-m-Y H:i') }}</p>
     </div>
 
+    <div class="divider"></div>
+
+    {{-- ================= TABLE ================= --}}
     <table>
         <thead>
             <tr>
-                <th class="text-center">No</th>
+                <th>No</th>
                 <th>Kode</th>
                 <th>Arena</th>
                 <th>Kasir</th>
@@ -83,6 +127,10 @@
         </thead>
 
         <tbody>
+            @php 
+                $totalSemua = 0;
+            @endphp
+
             @forelse($riwayats as $trx)
                 @php
                     $namaArena = optional($trx->lapangan)->nama_arena
@@ -104,26 +152,29 @@
 
                     $totalBooking = $trx->total ?? 0;
                     $grandTotal = optional($trx->transaksi)->grand_total ?? $trx->grand_total ?? $trx->total ?? 0;
+
+                    $totalSemua += $grandTotal;
                 @endphp
 
                 <tr>
                     <td class="text-center">{{ $loop->iteration }}</td>
-                    <td>{{ $trx->kode_transaksi ?? '-' }}</td>
+                    <td>#{{ $trx->kode_transaksi ?? '-' }}</td>
                     <td>{{ $namaArena }}</td>
                     <td>{{ $namaKasir }}</td>
                     <td>{{ $trx->nama_pelanggan ?? '-' }}</td>
                     <td>{{ $trx->no_hp ?? '-' }}</td>
-                    <td>
+                    <td class="text-center">
                         @if($tanggalMain)
                             {{ \Carbon\Carbon::parse($tanggalMain)->format('d-m-Y') }}
                         @else
                             -
                         @endif
                     </td>
-                    <td>{{ $jamMulai }} - {{ $jamSelesai }}</td>
-                    <td>Rp {{ number_format($totalBooking, 0, ',', '.') }}</td>
-                    <td>Rp {{ number_format($grandTotal, 0, ',', '.') }}</td>
+                    <td class="text-center">{{ $jamMulai }} - {{ $jamSelesai }}</td>
+                    <td class="text-right">Rp {{ number_format($totalBooking, 0, ',', '.') }}</td>
+                    <td class="text-right">Rp {{ number_format($grandTotal, 0, ',', '.') }}</td>
                 </tr>
+
             @empty
                 <tr>
                     <td colspan="10" class="empty">Tidak ada data riwayat transaksi</td>
@@ -131,6 +182,20 @@
             @endforelse
         </tbody>
     </table>
+
+    {{-- ================= GRAND TOTAL ================= --}}
+    <table class="summary">
+        <tr>
+            <td class="grand-total">
+                Total Keseluruhan: Rp {{ number_format($totalSemua, 0, ',', '.') }}
+            </td>
+        </tr>
+    </table>
+
+    {{-- ================= FOOTER ================= --}}
+    <div class="footer">
+        <p>Dokumen ini dihasilkan secara otomatis oleh sistem.</p>
+    </div>
 
 </body>
 </html>

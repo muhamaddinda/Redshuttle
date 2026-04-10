@@ -488,6 +488,9 @@ input:focus, select:focus{
             @csrf
             @method('PUT')
 
+            {{-- ✅ FIX: hidden input role wajib ada agar lolos validasi controller --}}
+            <input type="hidden" id="edit_role" name="role">
+
             <div class="form-group">
                 <label class="form-label">Nama</label>
                 <input type="text" id="edit_name" name="name" required>
@@ -501,14 +504,6 @@ input:focus, select:focus{
             <div class="form-group">
                 <label class="form-label">Password Baru (Opsional)</label>
                 <input type="password" name="password" placeholder="Kosongkan jika tidak diubah">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Role</label>
-                <select id="edit_role" name="role" required>
-                    <option value="admin">Admin</option>
-                    <option value="kasir">Kasir</option>
-                </select>
             </div>
 
             <div class="form-group">
@@ -578,12 +573,19 @@ function closeModal(id){
 function openEdit(data){
     openModal('modalEdit');
 
-    document.getElementById('edit_name').value = data.name || '';
-    document.getElementById('edit_email').value = data.email || '';
-    document.getElementById('edit_role').value = (data.role || '').toLowerCase().trim();
-    document.getElementById('edit_status').value = (data.status || '').toLowerCase().trim();
+    document.getElementById('edit_name').value   = data.name   ?? '';
+    document.getElementById('edit_email').value  = data.email  ?? '';
+    document.getElementById('edit_status').value = (data.status ?? '').toLowerCase().trim();
 
-    document.getElementById('formEdit').action = "{{ url('owner/users') }}/" + data.id;
+    // ✅ FIX: kirim role user yang sedang diedit agar validasi controller tidak gagal
+    document.getElementById('edit_role').value   = (data.role  ?? '').toLowerCase().trim();
+
+    if(!data.id){
+        alert('ID user tidak ditemukan!');
+        return;
+    }
+
+    document.getElementById('formEdit').action = `/owner/users/${data.id}`;
 }
 
 /* ================= DELETE POPUP ================= */
@@ -594,9 +596,9 @@ function openDeleteModal(actionUrl, userName){
     openModal('modalDelete');
 }
 
-const filterForm = document.getElementById('filterForm');
-const searchInput = document.getElementById('searchInput');
-const roleFilter = document.getElementById('roleFilter');
+const filterForm   = document.getElementById('filterForm');
+const searchInput  = document.getElementById('searchInput');
+const roleFilter   = document.getElementById('roleFilter');
 const statusFilter = document.getElementById('statusFilter');
 
 let searchTimer;

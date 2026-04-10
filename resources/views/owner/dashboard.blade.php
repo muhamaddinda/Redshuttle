@@ -5,439 +5,168 @@
 
 @push('style')
 <style>
-    /* ================= WRAPPER ================= */
-    .owner-page{
-        width: 100%;
-    }
+.owner-page{width:100%}
 
-    /* ================= TOOLBAR ================= */
-    .toolbar{
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 18px;
-        flex-wrap: wrap;
-    }
+/* TOOLBAR (TETAP) */
+.toolbar{
+    display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;
+}
+.tool-box{
+    display:flex;align-items:center;gap:10px;
+    background:#fff;border:1px solid #ececec;
+    border-radius:8px;padding:10px 14px;
+    max-width:260px;width:100%;
+}
+.tool-box input,.tool-box select{
+    border:none;outline:none;width:100%;font-size:13px;
+}
 
-    /* SEARCH DIBUAT LEBIH PUTIH BIAR KELIATAN */
-    .tool-box{
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background: #ffffff;
-        border: 1px solid #ececec;
-        border-radius: 8px;
-        padding: 10px 14px;
-        width: 100%;
-        max-width: 260px;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.04);
-    }
+/* GRID */
+.lapang-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+}
 
-    .tool-box i{
-        color: #777;
-        font-size: 13px;
-    }
+/* CARD UPGRADE */
+.lapang-card{
+    background:#fff;
+    border:1px solid #ececec;
+    border-radius:12px;
+    padding:12px;
+    min-height:330px; /* 🔥 lebih panjang */
+    display:flex;
+    flex-direction:column;
+    cursor:pointer;
+    transition:0.2s;
+}
+.lapang-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
 
-    .tool-box input{
-        border: none;
-        outline: none;
-        width: 100%;
-        font-size: 13px;
-        background: transparent;
-        color: #444;
-        font-weight: 500;
-    }
+.lapang-img{
+    width:100%;
+    height:140px;
+    object-fit:cover;
+    border-radius:8px;
+}
 
-    .tool-box input::placeholder{
-        color: #666;
-    }
+.lapang-title{
+    font-size:14px;
+    font-weight:800;
+    margin-top:8px;
+}
 
-    /* ================= GRID ================= */
-    .lapang-grid{
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-top: 6px;
-    }
+.harga{
+    color:#d84315;
+}
 
-    /* ================= CARD (LEBIH PUTIH & KELIATAN) ================= */
-    .lapang-card{
-        background: #ffffff;
-        padding: 10px;
-        border-radius: 10px;
-        border: 1px solid #ececec;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.05);
-        transition: all 0.2s ease;
-        overflow: hidden;
-        min-height: 295px;
-        display: flex;
-        flex-direction: column;
-    }
+.lapang-desc{
+    font-size:11px;
+    margin-top:6px;
+    line-height:1.4;
+    white-space:pre-line;
+    flex-grow:1;
+}
 
-    .lapang-card:hover{
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-    }
+/* STATUS */
+.status{
+    margin-top:10px;
+    font-size:11px;
+    font-weight:700;
+    padding:6px;
+    border-radius:6px;
+    text-align:center;
+    color:#fff;
+}
+.aktif{background:#c62828}
+.nonaktif{background:#9e9e9e}
 
-    .lapang-img{
-        width: 100%;
-        height: 120px;
-        object-fit: cover;
-        border-radius: 8px;
-        display: block;
-        background: #f1f1f1;
-        margin-bottom: 10px;
-    }
+/* MODAL PRO */
+.modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+.modal-overlay.active{display:flex}
 
-    .lapang-title{
-        font-size: 13px;
-        font-weight: 800;
-        color: #111;
-        line-height: 1.35;
-        margin-bottom: 6px;
-        word-break: break-word;
-    }
+.modal-box{
+    width:100%;
+    max-width:600px;
+    background:#fff;
+    border-radius:14px;
+    overflow:hidden;
+    animation:fade .2s ease;
+}
 
-    .lapang-title .harga{
-        color: #d84315;
-        font-weight: 800;
-        margin-left: 4px;
-        display: inline;
-    }
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
 
-    .lapang-desc{
-        font-size: 10px;
-        color: #555;
-        line-height: 1.45;
-        min-height: 58px;
-        max-height: 58px;
-        overflow: hidden;
-        margin-bottom: 8px;
-        white-space: pre-line;
-    }
+.modal-header{
+    background:#c62828;
+    color:#fff;
+    padding:14px;
+    font-weight:700;
+    display:flex;
+    justify-content:space-between;
+}
 
-    .card-actions{
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-top: auto;
-    }
+.modal-body{padding:16px}
 
-    .detail-btn{
-        flex: 1;
-        text-align: center;
-        padding: 6px 8px;
-        font-size: 10px;
-        font-weight: 700;
-        color: #c62828;
-        background: #fff;
-        border: 1px solid #c62828;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: 0.2s ease;
-    }
+.modal-img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:8px;
+}
 
-    .detail-btn:hover{
-        background: #c62828;
-        color: #fff;
-    }
+.modal-price{
+    font-size:20px;
+    font-weight:800;
+    color:#d84315;
+    margin:10px 0;
+}
 
-    .status-btn{
-        min-width: 85px;
-        text-align: center;
-        padding: 6px 10px;
-        font-size: 10px;
-        font-weight: 700;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        cursor: default;
-        line-height: 1;
-    }
+.modal-status{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:6px;
+    color:#fff;
+    font-size:12px;
+    margin-bottom:10px;
+}
 
-    .status-aktif{
-        background: #c62828;
-    }
+.modal-desc{
+    font-size:13px;
+    line-height:1.6;
+    white-space:pre-line;
+}
 
-    .status-nonaktif{
-        background: #9e9e9e;
-    }
+.modal-footer{
+    padding:16px;
+    text-align:right;
+}
+.close-btn{
+    background:#c62828;
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+}
 
-    /* ================= EMPTY ================= */
-    .empty-state{
-        grid-column: 1 / -1;
-        background: #ffffff;
-        padding: 35px 20px;
-        text-align: center;
-        border-radius: 10px;
-        border: 1px solid #ececec;
-        color: #777;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.04);
-    }
-
-    .empty-state i{
-        font-size: 32px;
-        color: #c62828;
-        margin-bottom: 10px;
-        display: block;
-    }
-
-    .empty-state strong{
-        color: #c62828;
-        display: block;
-        margin-bottom: 4px;
-    }
-
-    /* ================= BOTTOM AREA ================= */
-    .bottom-area{
-        margin-top: 18px;
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .small-note{
-        font-size: 12px;
-        color: #c62828;
-        font-style: italic;
-        font-weight: 500;
-        text-align: center;
-        justify-self: center;
-    }
-
-    /* ================= DOTS ================= */
-    .dots{
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .dot{
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        background: #e6b6b6;
-    }
-
-    .dot.active{
-        background: #c62828;
-    }
-
-    /* ================= PAGINATION KECIL ================= */
-    .pagination-side{
-        justify-self: end;
-        display: flex;
-        align-items: center;
-    }
-
-    .pagination-box{
-        display: inline-flex;
-        align-items: center;
-        border: 1px solid #999;
-        border-radius: 6px;
-        overflow: hidden;
-        height: 26px;
-        background: #ffffff;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    .pagination-box a,
-    .pagination-box span{
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 24px;
-        height: 24px;
-        text-decoration: none;
-        color: #333;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 0 6px;
-        border-right: 1px solid #ddd;
-    }
-
-    .pagination-box a:last-child,
-    .pagination-box span:last-child{
-        border-right: none;
-    }
-
-    .pagination-box a:hover{
-        background: #f5f5f5;
-    }
-
-    .pagination-wrap{
-        display: none;
-    }
-
-    /* ================= MODAL ================= */
-    .modal-overlay{
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.45);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 9999;
-        padding: 20px;
-    }
-
-    .modal-overlay.active{
-        display: flex;
-    }
-
-    .detail-modal{
-        width: 100%;
-        max-width: 520px;
-        background: #fff;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 15px 35px rgba(0,0,0,0.18);
-        animation: modalFade 0.2s ease;
-    }
-
-    @keyframes modalFade{
-        from{
-            transform: translateY(10px);
-            opacity: 0;
-        }
-        to{
-            transform: translateY(0);
-            opacity: 1;
-        }
-    }
-
-    .modal-header{
-        background: #c62828;
-        color: #fff;
-        padding: 14px 16px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .modal-title{
-        font-size: 16px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .modal-close{
-        background: transparent;
-        border: none;
-        color: #fff;
-        font-size: 20px;
-        cursor: pointer;
-        line-height: 1;
-    }
-
-    .modal-body{
-        padding: 16px;
-    }
-
-    .modal-image{
-        width: 100%;
-        height: 220px;
-        object-fit: cover;
-        border-radius: 8px;
-        margin-bottom: 14px;
-        background: #f1f1f1;
-    }
-
-    .modal-price{
-        font-size: 18px;
-        font-weight: 800;
-        color: #d84315;
-        margin-bottom: 10px;
-    }
-
-    .modal-status{
-        display: inline-block;
-        padding: 6px 12px;
-        font-size: 12px;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 14px;
-        border-radius: 6px;
-    }
-
-    .modal-status.aktif{
-        background: #c62828;
-    }
-
-    .modal-status.nonaktif{
-        background: #9e9e9e;
-    }
-
-    .modal-section-title{
-        font-size: 13px;
-        font-weight: 700;
-        color: #222;
-        margin-bottom: 6px;
-    }
-
-    .modal-desc{
-        font-size: 13px;
-        color: #555;
-        line-height: 1.6;
-        white-space: pre-line;
-    }
-
-    .modal-footer{
-        padding: 0 16px 16px;
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .close-btn{
-        padding: 8px 16px;
-        border: none;
-        background: #c62828;
-        color: #fff;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        border-radius: 6px;
-    }
-
-    /* ================= RESPONSIVE ================= */
-    @media (max-width: 1200px){
-        .lapang-grid{
-            grid-template-columns: repeat(3, 1fr);
-        }
-    }
-
-    @media (max-width: 992px){
-        .lapang-grid{
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .bottom-area{
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .pagination-side{
-            justify-self: center;
-        }
-    }
-
-    @media (max-width: 576px){
-        .lapang-grid{
-            grid-template-columns: 1fr;
-        }
-
-        .tool-box{
-            max-width: 100%;
-        }
-
-        .modal-image{
-            height: 180px;
-        }
-    }
+/* RESPONSIVE */
+@media(max-width:992px){
+    .lapang-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:576px){
+    .lapang-grid{grid-template-columns:1fr}
+}
 </style>
 @endpush
 
@@ -445,216 +174,139 @@
 
 <div class="owner-page">
 
-    {{-- ================= SEARCH ONLY (AUTO TANPA ENTER) ================= --}}
-    <form method="GET" action="{{ route('owner.dashboard') }}" id="searchForm">
-        <div class="toolbar">
-            <div class="tool-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input
-                    type="text"
-                    id="searchInput"
-                    name="search"
-                    placeholder="Cari Lapang"
-                    value="{{ request('search') }}"
-                    autocomplete="off"
-                >
-            </div>
+{{-- FILTER --}}
+<form method="GET" action="{{ route('owner.dashboard') }}" id="filterForm">
+    <div class="toolbar">
+
+        <div class="tool-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" name="search" placeholder="Cari Lapang" value="{{ request('search') }}">
         </div>
-    </form>
 
-    {{-- ================= GRID LAPANG ================= --}}
-    <div class="lapang-grid">
-        @forelse($lapangans as $lapang)
-            <div class="lapang-card">
+        <div class="tool-box">
+            <select name="status">
+                <option value="all">Semua Status</option>
+                <option value="aktif" {{ request('status')=='aktif'?'selected':'' }}>Tersedia</option>
+                <option value="nonaktif" {{ request('status')=='nonaktif'?'selected':'' }}>Perbaikan</option>
+            </select>
+        </div>
 
-                <img
-                    src="{{ $lapang->foto ? asset('storage/' . $lapang->foto) : asset('images/default-lapangan.jpg') }}"
-                    class="lapang-img"
-                    alt="{{ $lapang->nama_arena ?? 'Lapang' }}"
-                >
+    </div>
+</form>
 
-                <div class="lapang-title">
-                    {{ $lapang->nama_arena ?? $lapang->nama_lapang ?? 'Nama Lapang Belum Ada' }}
-                    <span class="harga">| Rp. {{ number_format($lapang->harga_per_jam ?? 0, 0, ',', '.') }}</span>
-                </div>
+{{-- GRID --}}
+<div class="lapang-grid">
+@forelse($lapangans as $lapang)
 
-                <div class="lapang-desc">
+<div class="lapang-card"
+data-nama="{{ $lapang->nama_arena ?? $lapang->nama_lapang }}"
+data-harga="Rp {{ number_format($lapang->harga_per_jam,0,',','.') }}"
+data-status="{{ strtolower($lapang->status) }}"
+data-deskripsi="Include:
+-{{ str_replace([',',';'],"\n-",$lapang->deskripsi) }}"
+data-foto="{{ $lapang->foto ? asset('storage/'.$lapang->foto) : asset('images/default-lapangan.jpg') }}"
+>
+
+<img src="{{ $lapang->foto ? asset('storage/'.$lapang->foto) : asset('images/default-lapangan.jpg') }}" class="lapang-img">
+
+<div class="lapang-title">
+{{ $lapang->nama_arena ?? $lapang->nama_lapang }}
+<span class="harga">| Rp {{ number_format($lapang->harga_per_jam,0,',','.') }}</span>
+</div>
+
+<div class="lapang-desc">
 Include:
--{{ \Illuminate\Support\Str::limit(str_replace([',', ';'], "\n-", $lapang->deskripsi ?? 'Fasilitas belum diisi'), 75) }}
-                </div>
+-{{ \Illuminate\Support\Str::limit(str_replace([',',';'],"\n-",$lapang->deskripsi),120) }}
+</div>
 
-                <div class="card-actions">
-                    <button
-                        type="button"
-                        class="detail-btn"
-                        data-nama="{{ $lapang->nama_arena ?? $lapang->nama_lapang ?? 'Nama Lapang Belum Ada' }}"
-                        data-harga="Rp. {{ number_format($lapang->harga_per_jam ?? 0, 0, ',', '.') }}"
-                        data-status="{{ strtolower($lapang->status ?? 'aktif') }}"
-                        data-deskripsi="Include:
--{{ str_replace([',', ';'], "\n-", $lapang->deskripsi ?? 'Fasilitas belum diisi') }}"
-                        data-foto="{{ $lapang->foto ? asset('storage/' . $lapang->foto) : asset('images/default-lapangan.jpg') }}"
-                    >
-                        Detail
-                    </button>
-
-                    @if(strtolower($lapang->status ?? 'aktif') == 'nonaktif')
-                        <button type="button" class="status-btn status-nonaktif">Perbaikan</button>
-                    @else
-                        <button type="button" class="status-btn status-aktif">Tersedia</button>
-                    @endif
-                </div>
-
-            </div>
-        @empty
-            <div class="empty-state">
-                <i class="fa-solid fa-futbol"></i>
-                <strong>Data Lapang Belum Ada</strong>
-                <p>Belum ada data lapang yang aktif untuk ditampilkan.</p>
-            </div>
-        @endforelse
-    </div>
-
-    {{-- ================= BOTTOM ================= --}}
-    <div class="bottom-area">
-
-        <div class="small-note">
-            Menampilkan {{ $lapangans->firstItem() ?? 0 }} sampai {{ $lapangans->lastItem() ?? 0 }} dari {{ $lapangans->total() }} Data Lapang
-        </div>
-
-        <div class="dots">
-            <span class="dot"></span>
-            <span class="dot active"></span>
-            <span class="dot"></span>
-        </div>
-
-        <div class="pagination-side">
-            <div class="pagination-box">
-                @if ($lapangans->onFirstPage())
-                    <span>&lt;</span>
-                @else
-                    <a href="{{ $lapangans->previousPageUrl() }}">&lt;</a>
-                @endif
-
-                <span>
-                    {{ $lapangans->firstItem() ?? 0 }}-{{ $lapangans->lastItem() ?? 0 }}
-                </span>
-
-                @if ($lapangans->hasMorePages())
-                    <a href="{{ $lapangans->nextPageUrl() }}">&gt;</a>
-                @else
-                    <span>&gt;</span>
-                @endif
-            </div>
-        </div>
-
-    </div>
-
-    {{-- Default pagination hidden --}}
-    <div class="pagination-wrap">
-        {{ $lapangans->withQueryString()->links() }}
-    </div>
+<div class="status {{ strtolower($lapang->status)=='nonaktif'?'nonaktif':'aktif' }}">
+{{ strtolower($lapang->status)=='nonaktif'?'Perbaikan':'Tersedia' }}
+</div>
 
 </div>
 
-{{-- ================= MODAL DETAIL ================= --}}
-<div class="modal-overlay" id="detailModal">
-    <div class="detail-modal">
-        <div class="modal-header">
-            <h3 class="modal-title" id="modalNama">Detail Arena</h3>
-            <button type="button" class="modal-close" id="closeModal">&times;</button>
-        </div>
-
-        <div class="modal-body">
-            <img src="" alt="Detail Arena" class="modal-image" id="modalFoto">
-
-            <div class="modal-price" id="modalHarga">Rp. 0</div>
-
-            <div class="modal-status aktif" id="modalStatus">Tersedia</div>
-
-            <div class="modal-section-title">Fasilitas / Detail:</div>
-            <div class="modal-desc" id="modalDeskripsi">-</div>
-        </div>
-
-        <div class="modal-footer">
-            <button type="button" class="close-btn" id="closeModalBtn">Tutup</button>
-        </div>
-    </div>
+@empty
+<p>Tidak ada data</p>
+@endforelse
 </div>
 
-{{-- ================= SCRIPT ================= --}}
+{{-- PAGINATION --}}
+<div style="margin-top:20px">
+{{ $lapangans->links() }}
+</div>
+
+</div>
+
+{{-- MODAL --}}
+<div class="modal-overlay" id="modal">
+<div class="modal-box">
+
+<div class="modal-header">
+<span id="mNama">Detail</span>
+<button onclick="closeModal()" style="background:none;border:none;color:#fff;font-size:20px">&times;</button>
+</div>
+
+<div class="modal-body">
+<img id="mFoto" class="modal-img">
+
+<div class="modal-price" id="mHarga"></div>
+
+<div id="mStatus" class="modal-status aktif">Tersedia</div>
+
+<div class="modal-desc" id="mDesc"></div>
+</div>
+</div>
+</div>
+
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        /* ================= AUTO SEARCH TANPA ENTER ================= */
-        const searchInput = document.getElementById('searchInput');
-        const searchForm = document.getElementById('searchForm');
-        let searchTimer;
+    
+/* AUTO SEARCH */
+let timer;
+const searchInput = document.getElementById('searchInput');
 
-        if (searchInput && searchForm) {
-            searchInput.addEventListener('input', function () {
-                clearTimeout(searchTimer);
+searchInput.addEventListener('input', function(){
+    clearTimeout(timer);
 
-                searchTimer = setTimeout(() => {
-                    searchForm.submit();
-                }, 500); // delay 500ms biar halus
-            });
+    timer = setTimeout(()=>{
+        if(this.value.trim().length === 0 || this.value.trim().length >= 2){
+            document.getElementById('filterForm').submit();
         }
+    },400);
+});
 
-        /* ================= MODAL DETAIL ================= */
-        const modal = document.getElementById('detailModal');
-        const modalNama = document.getElementById('modalNama');
-        const modalFoto = document.getElementById('modalFoto');
-        const modalHarga = document.getElementById('modalHarga');
-        const modalStatus = document.getElementById('modalStatus');
-        const modalDeskripsi = document.getElementById('modalDeskripsi');
-        const closeModal = document.getElementById('closeModal');
-        const closeModalBtn = document.getElementById('closeModalBtn');
+/* AUTO FILTER */
+document.querySelectorAll('select,input[type=number]').forEach(el=>{
+el.addEventListener('change',()=>{document.getElementById('filterForm').submit();});
+});
 
-        document.querySelectorAll('.detail-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const nama = this.getAttribute('data-nama');
-                const harga = this.getAttribute('data-harga');
-                const status = this.getAttribute('data-status');
-                const deskripsi = this.getAttribute('data-deskripsi');
-                const foto = this.getAttribute('data-foto');
+/* CLICK CARD */
+document.querySelectorAll('.lapang-card').forEach(card=>{
+card.onclick=function(){
+document.getElementById('mNama').innerText=this.dataset.nama;
+document.getElementById('mFoto').src=this.dataset.foto;
+document.getElementById('mHarga').innerText=this.dataset.harga;
+document.getElementById('mDesc').innerText=this.dataset.deskripsi;
 
-                modalNama.textContent = nama;
-                modalFoto.src = foto;
-                modalHarga.textContent = harga;
-                modalDeskripsi.textContent = deskripsi;
+let status=this.dataset.status;
+let el=document.getElementById('mStatus');
 
-                if (status === 'nonaktif') {
-                    modalStatus.textContent = 'Perbaikan';
-                    modalStatus.classList.remove('aktif');
-                    modalStatus.classList.add('nonaktif');
-                } else {
-                    modalStatus.textContent = 'Tersedia';
-                    modalStatus.classList.remove('nonaktif');
-                    modalStatus.classList.add('aktif');
-                }
+if(status=='nonaktif'){
+el.innerText='Perbaikan';
+el.classList.remove('aktif');
+el.classList.add('nonaktif');
+}else{
+el.innerText='Tersedia';
+el.classList.remove('nonaktif');
+el.classList.add('aktif');
+}
 
-                modal.classList.add('active');
-            });
-        });
+document.getElementById('modal').classList.add('active');
+}
+});
 
-        function closeDetailModal() {
-            modal.classList.remove('active');
-        }
-
-        closeModal.addEventListener('click', closeDetailModal);
-        closeModalBtn.addEventListener('click', closeDetailModal);
-
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) {
-                closeDetailModal();
-            }
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeDetailModal();
-            }
-        });
-    });
+function closeModal(){
+document.getElementById('modal').classList.remove('active');
+}
 </script>
 
 @endsection

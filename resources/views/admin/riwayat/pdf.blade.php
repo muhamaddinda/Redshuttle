@@ -3,51 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <title>Riwayat Transaksi Admin</title>
+
     <style>
         body{
             font-family: DejaVu Sans, sans-serif;
             font-size: 11px;
-            color:#222;
+            color:#2c3e50;
         }
-        h2{
-            text-align:center;
-            margin-bottom:15px;
+
+        /* ================= HEADER ================= */
+        .header{
+            text-align: center;
+            margin-bottom: 10px;
         }
+
+        .header h2{
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .header p{
+            margin: 2px 0;
+            font-size: 10px;
+            color: #555;
+        }
+
+        .divider{
+            border-bottom: 2px solid #2c3e50;
+            margin: 10px 0 15px 0;
+        }
+
+        /* ================= INFO ================= */
+        .info{
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .info td{
+            font-size: 10px;
+            padding: 2px 0;
+        }
+
+        /* ================= TABLE ================= */
         table{
             width:100%;
             border-collapse:collapse;
         }
-        th, td{
-            border:1px solid #999;
+
+        th{
+            background:#34495e;
+            color:#fff;
+            font-size:10px;
+            padding:7px;
+            text-align:center;
+        }
+
+        td{
+            border:1px solid #ddd;
             padding:6px;
-            text-align:left;
             font-size:10px;
         }
-        th{
-            background:#f2f2f2;
+
+        tbody tr:nth-child(even){
+            background:#f9f9f9;
         }
+
+        /* ================= FOOTER ================= */
+        .footer{
+            margin-top: 15px;
+            font-size: 10px;
+        }
+
+        .total{
+            margin-top:10px;
+            text-align:right;
+            font-weight:bold;
+            font-size:12px;
+        }
+
     </style>
 </head>
-<body>
-    <h2>Riwayat Transaksi Admin</h2>
 
+<body>
+
+    {{-- ================= HEADER ================= --}}
+    <div class="header">
+        <h2>LAPORAN RIWAYAT TRANSAKSI</h2>
+        <p>Sistem Admin</p>
+        <p>Tanggal Cetak: {{ \Carbon\Carbon::now()->format('d-m-Y H:i') }}</p>
+    </div>
+
+    <div class="divider"></div>
+
+    {{-- ================= TABLE ================= --}}
     <table>
         <thead>
             <tr>
+                <th>No</th>
                 <th>No Transaksi</th>
-                <th>Nama Arena</th>
-                <th>Nama Kasir</th>
-                <th>Nama Pelanggan</th>
-                <th>No Hp</th>
-                <th>Tanggal Transaksi</th>
-                <th>Tanggal Main</th>
-                <th>Jam Masuk</th>
-                <th>Jam Keluar</th>
+                <th>Arena</th>
+                <th>Kasir</th>
+                <th>Pelanggan</th>
+                <th>No HP</th>
+                <th>Tgl Transaksi</th>
+                <th>Tgl Main</th>
+                <th>Jam</th>
                 <th>Total</th>
             </tr>
         </thead>
+
         <tbody>
-            @forelse($riwayat as $item)
+            @php $grandTotal = 0; @endphp
+
+            @forelse($riwayat as $index => $item)
                 @php
                     $arenaName = $item->lapangan->nama_arena
                         ?? $item->lapangan->nama_lapangan
@@ -61,8 +130,15 @@
                     $tanggalTransaksi = $item->transaksi && $item->transaksi->tanggal_transaksi
                         ? \Carbon\Carbon::parse($item->transaksi->tanggal_transaksi)->format('d-m-Y')
                         : '-';
+
+                    $jam = \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') . ' - ' .
+                           \Carbon\Carbon::parse($item->jam_selesai)->format('H:i');
+
+                    $grandTotal += $item->total;
                 @endphp
+
                 <tr>
+                    <td style="text-align:center;">{{ $index + 1 }}</td>
                     <td>#{{ $item->kode_transaksi }}</td>
                     <td>{{ $arenaName }}</td>
                     <td>{{ $kasirName }}</td>
@@ -70,10 +146,10 @@
                     <td>{{ $item->no_hp }}</td>
                     <td>{{ $tanggalTransaksi }}</td>
                     <td>{{ $item->tanggal_main ? $item->tanggal_main->format('d-m-Y') : '-' }}</td>
-                    <td>{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}</td>
-                    <td>{{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}</td>
-                    <td>Rp {{ number_format($item->total, 0, ',', '.') }}</td>
+                    <td style="text-align:center;">{{ $jam }}</td>
+                    <td style="text-align:right;">Rp {{ number_format($item->total, 0, ',', '.') }}</td>
                 </tr>
+
             @empty
                 <tr>
                     <td colspan="10" style="text-align:center;">Tidak ada data</td>
@@ -81,5 +157,16 @@
             @endforelse
         </tbody>
     </table>
+
+    {{-- ================= TOTAL ================= --}}
+    <div class="total">
+        Total Pendapatan: Rp {{ number_format($grandTotal, 0, ',', '.') }}
+    </div>
+
+    {{-- ================= FOOTER ================= --}}
+    <div class="footer">
+        <p>Dicetak oleh sistem secara otomatis.</p>
+    </div>
+
 </body>
 </html>

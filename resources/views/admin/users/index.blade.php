@@ -533,6 +533,9 @@ input:focus, select:focus{
             @csrf
             @method('PUT')
 
+            {{-- ✅ FIX: hidden input role wajib dikirim agar lolos validasi controller --}}
+            <input type="hidden" id="edit_role" name="role">
+
             <div class="form-group">
                 <label class="form-label">Nama</label>
                 <input type="text" id="edit_name" name="name" required>
@@ -546,14 +549,6 @@ input:focus, select:focus{
             <div class="form-group">
                 <label class="form-label">Password Baru (Opsional)</label>
                 <input type="password" name="password" placeholder="Kosongkan jika tidak diubah">
-            </div>
-
-            {{-- ADMIN DIPAKSA KASIR --}}
-            <input type="hidden" name="role" value="kasir">
-
-            <div class="form-group">
-                <label class="form-label">Role</label>
-                <input type="text" value="Kasir" readonly style="background:#f5f5f5;">
             </div>
 
             <div class="form-group">
@@ -623,14 +618,17 @@ function closeModal(id){
 function openEdit(data){
     openModal('modalEdit');
 
-    document.getElementById('edit_name').value = data.name || '';
-    document.getElementById('edit_email').value = data.email || '';
+    document.getElementById('edit_name').value   = data.name   || '';
+    document.getElementById('edit_email').value  = data.email  || '';
     document.getElementById('edit_status').value = (data.status || '').toLowerCase().trim();
+
+    // ✅ FIX: set role user yang diedit ke hidden input agar validasi controller lolos
+    document.getElementById('edit_role').value   = (data.role  || '').toLowerCase().trim();
 
     document.getElementById('formEdit').action = "{{ url('admin/users') }}/" + data.id;
 }
 
-/* ================= DELETE POPUP ================= */
+// notif Hapus
 function openDeleteModal(actionUrl, userName){
     document.getElementById('deleteForm').action = actionUrl;
     document.getElementById('deleteText').innerHTML =
@@ -638,16 +636,14 @@ function openDeleteModal(actionUrl, userName){
     openModal('modalDelete');
 }
 
-/* =========================
-   AUTO FILTER TANPA TOMBOL
-========================= */
-const filterForm = document.getElementById('filterForm');
-const searchInput = document.getElementById('searchInput');
+// filter otomatis
+const filterForm   = document.getElementById('filterForm');
+const searchInput  = document.getElementById('searchInput');
 const statusFilter = document.getElementById('statusFilter');
 
 let searchTimer;
 
-// Auto submit saat ketik search
+// Auto submit search
 searchInput.addEventListener('input', function(){
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
@@ -655,23 +651,18 @@ searchInput.addEventListener('input', function(){
     }, 500);
 });
 
-// Auto submit saat pilih status
+// Auto submit status
 statusFilter.addEventListener('change', function(){
     filterForm.submit();
 });
 
-/* =========================
-   CLOSE MODAL
-========================= */
+// close modal
 window.onclick = function(e){
     if(e.target.classList.contains('modal')){
         e.target.style.display = 'none';
     }
 }
 
-/* =========================
-   BUKA MODAL OTOMATIS KALAU VALIDASI ERROR
-========================= */
 @if($errors->any() && old('name') && !old('_method'))
     openModal('modalTambah');
 @endif

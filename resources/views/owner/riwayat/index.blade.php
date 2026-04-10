@@ -137,7 +137,6 @@
         text-align:center;
     }
 
-    /* ================= EMPTY ================= */
     .empty-state{
         text-align:center;
         padding:30px;
@@ -145,7 +144,6 @@
         font-weight:600;
     }
 
-    /* ================= RESPONSIVE ================= */
     @media(max-width:992px){
         .filter-group{
             min-width:calc(50% - 6px);
@@ -158,20 +156,8 @@
             border-radius:14px;
         }
 
-        .filter-box{
-            gap:10px;
-        }
-
         .filter-group{
             min-width:100%;
-        }
-
-        .top-actions{
-            width:100%;
-        }
-
-        .top-actions .btn{
-            flex:1;
         }
     }
 </style>
@@ -181,41 +167,26 @@
 
 <div class="riwayat-card">
 
-    {{-- ALERT SUCCESS --}}
     @if(session('success'))
-        <div style="margin-bottom:16px; padding:12px 14px; background:#fee2e2; color:#991b1b; border-radius:10px; font-weight:600;">
+        <div style="margin-bottom:16px; padding:12px; background:#fee2e2; color:#991b1b; border-radius:10px;">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- ALERT ERROR --}}
-    @if($errors->any())
-        <div style="margin-bottom:16px; padding:12px 14px; background:#fee2e2; color:#991b1b; border-radius:10px; font-weight:600;">
-            {{ $errors->first() }}
-        </div>
-    @endif
-
-    {{-- ================= FILTER FORM (AUTO SUBMIT) ================= --}}
-    <form method="GET" action="{{ route('owner.riwayat.index') }}" id="autoFilterForm">
+    {{-- ================= FILTER ================= --}}
+    <form method="GET" action="{{ route('owner.riwayat.index') }}" id="autoFilterForm" autocomplete="off">
         <div class="filter-box">
 
-            {{-- SEARCH --}}
             <div class="filter-group">
                 <label>Cari</label>
-                <input
-                    type="text"
-                    name="search"
-                    id="searchInput"
+                <input type="text" name="search" id="searchInput"
                     value="{{ request('search') }}"
-                    placeholder="Cari kode transaksi / pelanggan / no hp..."
-                    autocomplete="off"
-                >
+                    placeholder="Cari kode transaksi / pelanggan / no hp...">
             </div>
 
-            {{-- FILTER ARENA --}}
             <div class="filter-group">
                 <label>Arena</label>
-                <select name="lapangan_id" class="auto-submit">
+                <select name="lapangan_id" id="lapanganSelect" class="auto-submit">
                     <option value="">Semua Arena</option>
                     @foreach($lapangans as $lapangan)
                         <option value="{{ $lapangan->id }}"
@@ -226,23 +197,33 @@
                 </select>
             </div>
 
-            {{-- TANGGAL AWAL --}}
             <div class="filter-group">
                 <label>Tanggal Awal</label>
-                <input type="date" name="tanggal_awal" value="{{ request('tanggal_awal') }}" class="auto-submit">
+                <input type="date" name="tanggal_awal"
+                    value="{{ request('tanggal_awal') }}"
+                    class="auto-submit">
             </div>
 
-            {{-- TANGGAL AKHIR --}}
             <div class="filter-group">
                 <label>Tanggal Akhir</label>
-                <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}" class="auto-submit">
+                <input type="date" name="tanggal_akhir"
+                    value="{{ request('tanggal_akhir') }}"
+                    class="auto-submit">
             </div>
 
-            {{-- BUTTON EXPORT PDF --}}
+            
             <div class="top-actions">
-                <a href="{{ route('owner.riwayat.pdf', request()->query()) }}" class="btn btn-success" id="pdfExportBtn">
-                    <i class="fas fa-file-pdf"></i> Export PDF
+
+                
+                <button type="submit" class="btn" style="background:#991b1b; color:#fff;">
+                    <i class="fas fa-search"></i> Filter
+                </button>
+            
+          
+                <a href="{{ route('owner.riwayat.pdf', request()->query()) }}" class="btn btn-success">
+                    Export PDF
                 </a>
+            
             </div>
 
         </div>
@@ -253,82 +234,34 @@
         <table class="riwayat-table">
             <thead>
                 <tr>
-                    <th class="text-center">No</th>
+                    <th>No</th>
                     <th>Kode</th>
-                    <th>Nama Pelanggan</th>
+                    <th>Nama</th>
                     <th>No HP</th>
                     <th>Arena</th>
-                    <th>Tanggal Main</th>
+                    <th>Tanggal</th>
                     <th>Jam</th>
-                    <th>Total Booking</th>
-                    <th>Grand Total</th>
-                    <th>Kasir</th>
-                    <th>Tgl Transaksi</th>
+                    <th>Total</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($riwayats as $item)
-                    @php
-                        $no = ($riwayats->currentPage() - 1) * $riwayats->perPage() + $loop->iteration;
-
-                        $namaArena = optional($item->lapangan)->nama_arena
-                            ?? optional($item->lapangan)->nama_lapang
-                            ?? optional($item->lapangan)->nama_lapangan
-                            ?? optional($item->arena)->nama_arena
-                            ?? optional($item->arena)->nama_lapang
-                            ?? optional($item->arena)->nama_lapangan
-                            ?? '-';
-
-                        $tanggalMain = $item->tanggal_main ?? $item->tanggal ?? null;
-
-                        $jamMulai = $item->jam_mulai ?? $item->jam_masuk ?? '-';
-                        $jamSelesai = $item->jam_selesai ?? $item->jam_keluar ?? '-';
-
-                        $totalBooking = $item->total ?? 0;
-
-                        $grandTotal = optional($item->transaksi)->grand_total ?? $item->grand_total ?? $item->total ?? 0;
-
-                        $namaKasir = optional(optional($item->transaksi)->kasir)->name
-                            ?? optional($item->kasir)->name
-                            ?? '-';
-
-                        $tanggalTransaksi = optional($item->transaksi)->tanggal_transaksi
-                            ?? $item->tanggal_transaksi
-                            ?? $item->created_at
-                            ?? null;
-                    @endphp
-
-                    <tr>
-                        <td class="text-center">{{ $no }}</td>
-                        <td>{{ $item->kode_transaksi ?? '-' }}</td>
-                        <td>{{ $item->nama_pelanggan ?? '-' }}</td>
-                        <td>{{ $item->no_hp ?? '-' }}</td>
-                        <td>{{ $namaArena }}</td>
-                        <td>
-                            @if($tanggalMain)
-                                {{ \Carbon\Carbon::parse($tanggalMain)->format('d-m-Y') }}
-                            @else
-                                -
-                            @endif
-                        </td>
-                        <td>{{ $jamMulai }} - {{ $jamSelesai }}</td>
-                        <td>Rp {{ number_format($totalBooking, 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($grandTotal, 0, ',', '.') }}</td>
-                        <td>{{ $namaKasir }}</td>
-                        <td>
-                            @if($tanggalTransaksi)
-                                {{ \Carbon\Carbon::parse($tanggalTransaksi)->format('d-m-Y H:i') }}
-                            @else
-                                -
-                            @endif
-                        </td>
-                    </tr>
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $item->kode_transaksi }}</td>
+                    <td>{{ $item->nama_pelanggan }}</td>
+                    <td>{{ $item->no_hp }}</td>
+                    <td>{{ optional($item->lapangan)->nama_arena }}</td>
+                    <td>{{ $item->tanggal_main }}</td>
+                    <td>{{ $item->jam_mulai }} - {{ $item->jam_selesai }}</td>
+                    <td>Rp {{ number_format($item->total ?? 0,0,',','.') }}</td>
+                </tr>
                 @empty
-                    <tr>
-                        <td colspan="11" class="empty-state">
-                            Tidak ada data riwayat transaksi
-                        </td>
-                    </tr>
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        Tidak ada data
+                    </td>
+                </tr>
                 @endforelse
             </tbody>
         </table>
@@ -336,41 +269,62 @@
 
 </div>
 
-{{-- ================= AUTO SUBMIT SCRIPT ================= --}}
+{{-- ================= AUTO FILTER FIX ================= --}}
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('autoFilterForm');
-    const searchInput = document.getElementById('searchInput');
-    const autoSubmitFields = document.querySelectorAll('.auto-submit');
 
-    let debounceTimer;
+    const baseUrl = "{{ route('owner.riwayat.index') }}";
 
-    // Search otomatis tanpa enter
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                form.submit();
-            }, 500); // delay 0.5 detik biar ga terlalu sering reload
+    function submitFilter() {
+        const search = document.querySelector('[name="search"]').value;
+        const lapangan = document.querySelector('[name="lapangan_id"]').value;
+        const tglAwal = document.querySelector('[name="tanggal_awal"]').value;
+        const tglAkhir = document.querySelector('[name="tanggal_akhir"]').value;
+
+        let params = new URLSearchParams();
+
+        if (search) params.append('search', search);
+        if (lapangan) params.append('lapangan_id', lapangan);
+        if (tglAwal) params.append('tanggal_awal', tglAwal);
+        if (tglAkhir) params.append('tanggal_akhir', tglAkhir);
+
+        window.location.href = baseUrl + '?' + params.toString();
+    }
+
+    // =========================
+    // DROPDOWN ARENA (INSTANT)
+    // =========================
+    const lapangan = document.querySelector('[name="lapangan_id"]');
+    if (lapangan) {
+        lapangan.addEventListener('change', submitFilter);
+    }
+
+    // =========================
+    // DATE (INSTANT)
+    // =========================
+    document.querySelectorAll('input[type="date"]').forEach(el => {
+        el.addEventListener('change', submitFilter);
+    });
+
+    // =========================
+    // SEARCH (AUTO TANPA ENTER)
+    // =========================
+    const search = document.querySelector('[name="search"]');
+
+    let timer;
+    if (search) {
+        search.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(submitFilter, 400);
         });
 
-        // Biar enter ga wajib, tapi kalau dipencet juga tetap aman
-        searchInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-            }
+        search.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') e.preventDefault();
         });
     }
 
-    // Select & tanggal otomatis submit
-    autoSubmitFields.forEach(field => {
-        field.addEventListener('change', function () {
-            form.submit();
-        });
-    });
 });
 </script>
 @endpush
-
 @endsection
